@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resort Revenue Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Crimson+Text:wght@400;600&display=swap');
+        
+        :root {
+            --primary: #1a4d2e;
+            --secondary: #4f6f52;
+            --accent: #d4af37;
+            --light: #f5ebe0;
+            --sand: #e3d5ca;
+            --ocean: #2c5f7a;
+            --sunset: #c97c5d;
+            --text: #2d2d2d;
+            --shadow: rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Text', serif;
+            background: linear-gradient(135deg, var(--light) 0%, var(--sand) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="rgba(255,255,255,0.03)"/></svg>');
+            background-size: 100px;
+            opacity: 0.3;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: 400;
+            position: relative;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background: white;
+            border: 2px solid var(--secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--secondary);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+        
+        .tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .module {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .module.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px var(--shadow);
+            border: 1px solid rgba(79, 111, 82, 0.1);
+        }
+        
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 1.1em;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--sand);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: 'Crimson Text', serif;
+            transition: all 0.3s ease;
+            background: var(--light);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(79, 111, 82, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--shadow);
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+            border-radius: 15px;
+            border-left: 5px solid var(--accent);
+        }
+        
+        .results h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8em;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--sand);
+            font-size: 1.1em;
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .metric-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2em;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .comparison-card {
+            background: linear-gradient(135deg, white 0%, var(--light) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--sand);
+            transition: all 0.3s ease;
+        }
+        
+        .comparison-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow);
+            border-color: var(--accent);
+        }
+        
+        .comparison-card h4 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 15px;
+            background: var(--accent);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .badge.recommended {
+            background: var(--primary);
+        }
+        
+        .badge.warning {
+            background: var(--sunset);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .data-input-area {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .recommendation {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+        
+        .recommendation h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .info-box {
+            background: rgba(212, 175, 55, 0.1);
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1em;
+        }
+        
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .channel-table th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+        
+        .channel-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--sand);
+        }
+        
+        .channel-table tr:hover {
+            background: var(--light);
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, rgba(212, 175, 55, 0.3) 0%, rgba(212, 175, 55, 0.1) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏝️ Resort Revenue Manager</h1>
+            <p class="subtitle">Advanced Revenue Optimization for Leisure Hospitality</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchModule('forecasting')">📊 Forecasting</div>
+            <div class="tab" onclick="switchModule('pricing')">💰 Dynamic Pricing</div>
+            <div class="tab" onclick="switchModule('competitive')">🎯 Competitive Analysis</div>
+            <div class="tab" onclick="switchModule('channel')">📱 Channel Optimization</div>
+        </div>
+        
+        <!-- FORECASTING MODULE -->
+        <div id="forecasting" class="module active">
+            <div class="card">
+                <h2>Demand Forecasting Module</h2>
+                <div class="info-box">
+                    <strong>Theory:</strong> This module uses exponential smoothing with seasonality adjustment - ideal for resort properties with strong seasonal patterns (beach season, winter holidays, etc.). The algorithm applies weighted averages with recent data given more importance.
+                </div>
+                
+                <div class="data-input-area">
+                    <label>Enter Historical Occupancy Data (%) - Last 12 Months (comma-separated):</label>
+                    <textarea id="historicalData" placeholder="e.g., 75,78,82,85,90,92,88,86,82,78,76,74">75,78,82,85,90,92,88,86,82,78,76,74</textarea>
+                    
+                    <div class="input-group">
+                        <label>Forecasting Method:</label>
+                        <select id="forecastMethod">
+                            <option value="exponential">Exponential Smoothing (α=0.3)</option>
+                            <option value="movingAvg">Moving Average (3-month)</option>
+                            <option value="seasonal">Seasonal Decomposition</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Forecast Period (months ahead):</label>
+                        <input type="number" id="forecastPeriod" value="6" min="1" max="12">
+                    </div>
+                    
+                    <button onclick="generateForecast()">Generate Forecast</button>
+                </div>
+                
+                <div id="forecastResults"></div>
+            </div>
+        </div>
+        
+        <!-- PRICING MODULE -->
+        <div id="pricing" class="module">
+            <div class="card">
+                <h2>Dynamic Pricing Module</h2>
+                <div class="info-box">
+                    <strong>Theory:</strong> Implements demand-based pricing using price elasticity concepts. Pricing adjusts based on forecasted occupancy, competitor rates, and booking pace. The model uses a base rate with multiplicative factors for optimization.
+                </div>
+                
+                <div class="grid">
+                    <div class="input-group">
+                        <label>Base Room Rate ($):</label>
+                        <input type="number" id="baseRate" value="250" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Current Occupancy (%):</label>
+                        <input type="number" id="currentOccupancy" value="75" min="0" max="100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Forecasted Occupancy (%):</label>
+                        <input type="number" id="forecastedOccupancy" value="85" min="0" max="100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Days Until Arrival:</label>
+                        <input type="number" id="daysUntil" value="30" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Competitor Average Rate ($):</label>
+                        <input type="number" id="competitorRate" value="270" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Season Type:</label>
+                        <select id="seasonType">
+                            <option value="high">High Season</option>
+                            <option value="shoulder">Shoulder Season</option>
+                            <option value="low">Low Season</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button onclick="calculateOptimalPrice()">Calculate Optimal Price</button>
+                
+                <div id="pricingResults"></div>
+            </div>
+        </div>
+        
+        <!-- COMPETITIVE ANALYSIS MODULE -->
+        <div id="competitive" class="module">
+            <div class="card">
+                <h2>Competitive Analysis Module</h2>
+                <div class="info-box">
+                    <strong>Theory:</strong> Uses Revenue Per Available Room (RevPAR) and Market Penetration Index (MPI) to assess competitive position. Analyzes pricing relative to comp set and identifies strategic positioning opportunities.
+                </div>
+                
+                <h3 style="margin-top: 30px; color: var(--secondary); font-family: 'Playfair Display', serif;">Your Resort Data:</h3>
+                <div class="grid">
+                    <div class="input-group">
+                        <label>Your Average Rate ($):</label>
+                        <input type="number" id="yourRate" value="280" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Your Occupancy (%):</label>
+                        <input type="number" id="yourOccupancy" value="82" min="0" max="100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Total Rooms:</label>
+                        <input type="number" id="totalRooms" value="150" min="1">
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px; color: var(--secondary); font-family: 'Playfair Display', serif;">Competitor Set Data:</h3>
+                <div class="data-input-area">
+                    <label>Competitor 1:</label>
+                    <div class="grid">
+                        <input type="text" id="comp1Name" placeholder="Name" value="Seaside Resort">
+                        <input type="number" id="comp1Rate" placeholder="Avg Rate ($)" value="295">
+                        <input type="number" id="comp1Occ" placeholder="Occupancy (%)" value="78">
+                    </div>
+                    
+                    <label style="margin-top: 15px;">Competitor 2:</label>
+                    <div class="grid">
+                        <input type="text" id="comp2Name" placeholder="Name" value="Palm Paradise">
+                        <input type="number" id="comp2Rate" placeholder="Avg Rate ($)" value="265">
+                        <input type="number" id="comp2Occ" placeholder="Occupancy (%)" value="85">
+                    </div>
+                    
+                    <label style="margin-top: 15px;">Competitor 3:</label>
+                    <div class="grid">
+                        <input type="text" id="comp3Name" placeholder="Name" value="Beach Haven">
+                        <input type="number" id="comp3Rate" placeholder="Avg Rate ($)" value="275">
+                        <input type="number" id="comp3Occ" placeholder="Occupancy (%)" value="80">
+                    </div>
+                </div>
+                
+                <button onclick="analyzeCompetitive()">Analyze Competitive Position</button>
+                
+                <div id="competitiveResults"></div>
+            </div>
+        </div>
+        
+        <!-- CHANNEL SELECTION MODULE -->
+        <div id="channel" class="module">
+            <div class="card">
+                <h2>Channel Distribution Optimization</h2>
+                <div class="info-box">
+                    <strong>Theory:</strong> Compares net revenue across distribution channels by factoring in commission costs, marketing expenses, and booking behavior. Optimizes channel mix to maximize profitability while maintaining market reach.
+                </div>
+                
+                <div class="input-group">
+                    <label>Room Rate to Analyze ($):</label>
+                    <input type="number" id="channelRate" value="280" min="0">
+                </div>
+                
+                <h3 style="margin-top: 30px; color: var(--secondary); font-family: 'Playfair Display', serif;">Channel Configuration:</h3>
+                
+                <div class="grid">
+                    <div style="background: var(--light); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: var(--primary);">Direct Booking</h4>
+                        <div class="input-group">
+                            <label>Commission (%):</label>
+                            <input type="number" id="directCommission" value="0" min="0" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label>Marketing Cost per Booking ($):</label>
+                            <input type="number" id="directMarketing" value="15" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Current Volume (bookings/month):</label>
+                            <input type="number" id="directVolume" value="80" min="0">
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--light); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: var(--primary);">OTA (Booking.com, Expedia)</h4>
+                        <div class="input-group">
+                            <label>Commission (%):</label>
+                            <input type="number" id="otaCommission" value="18" min="0" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label>Marketing Cost per Booking ($):</label>
+                            <input type="number" id="otaMarketing" value="5" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Current Volume (bookings/month):</label>
+                            <input type="number" id="otaVolume" value="120" min="0">
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--light); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: var(--primary);">GDS (Corporate/Travel Agents)</h4>
+                        <div class="input-group">
+                            <label>Commission (%):</label>
+                            <input type="number" id="gdsCommission" value="10" min="0" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label>Marketing Cost per Booking ($):</label>
+                            <input type="number" id="gdsMarketing" value="8" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Current Volume (bookings/month):</label>
+                            <input type="number" id="gdsVolume" value="45" min="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="optimizeChannels()">Optimize Channel Mix</button>
+                
+                <div id="channelResults"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global chart instances
+        let forecastChart = null;
+        let competitiveChart = null;
+        let channelChart = null;
+        
+        function switchModule(moduleName) {
+            // Hide all modules
+            document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            // Show selected module
+            document.getElementById(moduleName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // FORECASTING MODULE
+        function generateForecast() {
+            const dataInput = document.getElementById('historicalData').value;
+            const method = document.getElementById('forecastMethod').value;
+            const periods = parseInt(document.getElementById('forecastPeriod').value);
+            
+            const historicalData = dataInput.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+            
+            if (historicalData.length < 3) {
+                alert('Please enter at least 3 months of historical data');
+                return;
+            }
+            
+            let forecast = [];
+            let explanation = '';
+            
+            if (method === 'exponential') {
+                // Exponential Smoothing with alpha = 0.3
+                const alpha = 0.3;
+                let smoothed = [historicalData[0]];
+                
+                for (let i = 1; i < historicalData.length; i++) {
+                    smoothed.push(alpha * historicalData[i] + (1 - alpha) * smoothed[i-1]);
+                }
+                
+                // Calculate trend
+                const trend = (smoothed[smoothed.length - 1] - smoothed[0]) / smoothed.length;
+                
+                // Forecast future periods
+                let lastValue = smoothed[smoothed.length - 1];
+                for (let i = 0; i < periods; i++) {
+                    lastValue += trend;
+                    forecast.push(Math.max(0, Math.min(100, lastValue)));
+                }
+                
+                explanation = `Using Exponential Smoothing (α=0.3) which gives more weight to recent observations. Detected ${trend > 0 ? 'upward' : 'downward'} trend of ${Math.abs(trend).toFixed(2)}% per month.`;
+                
+            } else if (method === 'movingAvg') {
+                // 3-month moving average
+                const windowSize = 3;
+                let lastAvg = 0;
+                for (let i = historicalData.length - windowSize; i < historicalData.length; i++) {
+                    lastAvg += historicalData[i];
+                }
+                lastAvg /= windowSize;
+                
+                for (let i = 0; i < periods; i++) {
+                    forecast.push(lastAvg);
+                }
+                
+                explanation = `Using 3-Month Moving Average. Forecast assumes stable demand pattern at ${lastAvg.toFixed(1)}% based on recent trends.`;
+                
+            } else if (method === 'seasonal') {
+                // Seasonal decomposition
+                const avgOccupancy = historicalData.reduce((a, b) => a + b) / historicalData.length;
+                const seasonalIndices = historicalData.map(v => v / avgOccupancy);
+                
+                for (let i = 0; i < periods; i++) {
+                    const seasonalIndex = seasonalIndices[i % historicalData.length];
+                    forecast.push(Math.max(0, Math.min(100, avgOccupancy * seasonalIndex)));
+                }
+                
+                explanation = `Using Seasonal Decomposition based on ${historicalData.length}-month pattern. Accounts for resort's cyclical demand patterns (high/low seasons).`;
+            }
+            
+            // Calculate statistics
+            const avgForecast = forecast.reduce((a, b) => a + b) / forecast.length;
+            const maxForecast = Math.max(...forecast);
+            const minForecast = Math.min(...forecast);
+            
+            // Display results
+            let html = `
+                <div class="results">
+                    <h3>Forecast Results</h3>
+                    <p style="margin-bottom: 20px;">${explanation}</p>
+                    
+                    <div class="metric">
+                        <span class="metric-label">Average Forecasted Occupancy:</span>
+                        <span class="metric-value">${avgForecast.toFixed(1)}%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Peak Forecasted Occupancy:</span>
+                        <span class="metric-value">${maxForecast.toFixed(1)}%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Lowest Forecasted Occupancy:</span>
+                        <span class="metric-value">${minForecast.toFixed(1)}%</span>
+                    </div>
+                </div>
+                
+                <div class="recommendation">
+                    <h3>Revenue Management Recommendations:</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+            `;
+            
+            if (avgForecast > 85) {
+                html += `<li>High demand period ahead - implement aggressive pricing strategy and reduce discounts</li>
+                         <li>Consider closing lower-value channels and focusing on high-margin direct bookings</li>
+                         <li>Implement minimum length of stay restrictions during peak periods</li>`;
+            } else if (avgForecast > 70) {
+                html += `<li>Moderate demand - maintain balanced pricing with selective promotions</li>
+                         <li>Optimize channel mix to maximize reach while controlling costs</li>
+                         <li>Consider packages to increase average daily rate (ADR)</li>`;
+            } else {
+                html += `<li>Lower demand period - implement promotional strategies and value-added packages</li>
+                         <li>Increase OTA visibility and consider flash sales</li>
+                         <li>Focus on longer length of stay bookings to build occupancy base</li>`;
+            }
+            
+            html += `</ul></div><div class="chart-container"><canvas id="forecastChart"></canvas></div>`;
+            
+            document.getElementById('forecastResults').innerHTML = html;
+            
+            // Create chart
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            
+            if (forecastChart) {
+                forecastChart.destroy();
+            }
+            
+            const labels = [];
+            for (let i = 1; i <= historicalData.length; i++) {
+                labels.push(`Month ${i}`);
+            }
+            for (let i = 1; i <= periods; i++) {
+                labels.push(`Forecast ${i}`);
+            }
+            
+            forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Historical Occupancy',
+                        data: [...historicalData, ...Array(periods).fill(null)],
+                        borderColor: '#1a4d2e',
+                        backgroundColor: 'rgba(26, 77, 46, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Forecasted Occupancy',
+                        data: [...Array(historicalData.length).fill(null), ...forecast],
+                        borderColor: '#d4af37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                        borderWidth: 3,
+                        borderDash: [10, 5],
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Occupancy (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // PRICING MODULE
+        function calculateOptimalPrice() {
+            const baseRate = parseFloat(document.getElementById('baseRate').value);
+            const currentOcc = parseFloat(document.getElementById('currentOccupancy').value);
+            const forecastedOcc = parseFloat(document.getElementById('forecastedOccupancy').value);
+            const daysUntil = parseInt(document.getElementById('daysUntil').value);
+            const competitorRate = parseFloat(document.getElementById('competitorRate').value);
+            const season = document.getElementById('seasonType').value;
+            
+            // Demand multiplier based on forecasted occupancy
+            let demandMultiplier = 1.0;
+            if (forecastedOcc >= 90) demandMultiplier = 1.25;
+            else if (forecastedOcc >= 80) demandMultiplier = 1.15;
+            else if (forecastedOcc >= 70) demandMultiplier = 1.05;
+            else if (forecastedOcc >= 60) demandMultiplier = 0.95;
+            else demandMultiplier = 0.85;
+            
+            // Booking pace multiplier
+            let paceMultiplier = 1.0;
+            if (daysUntil <= 7) paceMultiplier = 1.20; // Last minute premium
+            else if (daysUntil <= 14) paceMultiplier = 1.15;
+            else if (daysUntil <= 30) paceMultiplier = 1.10;
+            else if (daysUntil <= 60) paceMultiplier = 1.05;
+            else paceMultiplier = 0.95; // Early bird discount
+            
+            // Competitive positioning
+            let competitiveMultiplier = 1.0;
+            const priceDiff = ((baseRate - competitorRate) / competitorRate) * 100;
+            if (priceDiff > 10) competitiveMultiplier = 0.95; // We're too expensive
+            else if (priceDiff < -10) competitiveMultiplier = 1.05; // Room to increase
+            
+            // Seasonal adjustment
+            let seasonalMultiplier = 1.0;
+            if (season === 'high') seasonalMultiplier = 1.20;
+            else if (season === 'shoulder') seasonalMultiplier = 1.05;
+            else seasonalMultiplier = 0.90;
+            
+            // Calculate optimal price
+            const optimalPrice = baseRate * demandMultiplier * paceMultiplier * competitiveMultiplier * seasonalMultiplier;
+            const priceChange = ((optimalPrice - baseRate) / baseRate) * 100;
+            
+            // Calculate potential revenue impact
+            const estimatedBookings = (forecastedOcc / 100) * 150; // Assuming 150 rooms
+            const currentRevenue = baseRate * estimatedBookings;
+            const optimizedRevenue = optimalPrice * estimatedBookings;
+            const revenueGain = optimizedRevenue - currentRevenue;
+            
+            let html = `
+                <div class="results">
+                    <h3>Optimal Pricing Recommendation</h3>
+                    
+                    <div class="metric">
+                        <span class="metric-label">Current Base Rate:</span>
+                        <span class="metric-value">$${baseRate.toFixed(2)}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Recommended Optimal Rate:</span>
+                        <span class="metric-value" style="color: ${priceChange > 0 ? '#1a4d2e' : '#c97c5d'};">
+                            $${optimalPrice.toFixed(2)} 
+                            (${priceChange > 0 ? '+' : ''}${priceChange.toFixed(1)}%)
+                        </span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Estimated Daily Revenue Impact:</span>
+                        <span class="metric-value" style="color: ${revenueGain > 0 ? '#1a4d2e' : '#c97c5d'};">
+                            ${revenueGain > 0 ? '+' : ''}$${revenueGain.toFixed(2)}
+                        </span>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding: 20px; background: rgba(212, 175, 55, 0.1); border-radius: 10px;">
+                        <h4 style="color: var(--primary); margin-bottom: 15px;">Pricing Factors Analysis:</h4>
+                        <div class="metric">
+                            <span class="metric-label">Demand Factor (${forecastedOcc.toFixed(0)}% occ):</span>
+                            <span class="metric-value">${(demandMultiplier * 100 - 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Booking Pace Factor (${daysUntil} days out):</span>
+                            <span class="metric-value">${(paceMultiplier * 100 - 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Competitive Position:</span>
+                            <span class="metric-value">${(competitiveMultiplier * 100 - 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Seasonal Adjustment (${season}):</span>
+                            <span class="metric-value">${(seasonalMultiplier * 100 - 100).toFixed(0)}%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recommendation">
+                    <h3>Strategic Pricing Guidance:</h3>
+                    <p style="margin-top: 10px; line-height: 1.8;">
+            `;
+            
+            if (priceChange > 10) {
+                html += `<strong>Aggressive Rate Increase Recommended:</strong> Strong demand indicators justify significant rate increase. 
+                         Ensure value perception remains strong through amenities and service quality. Consider implementing the increase 
+                         gradually over 2-3 days to test market acceptance.`;
+            } else if (priceChange > 0) {
+                html += `<strong>Moderate Rate Increase Recommended:</strong> Market conditions support modest rate optimization. 
+                         This conservative increase minimizes booking friction while capturing additional revenue. 
+                         Monitor competitor response and booking pace carefully.`;
+            } else if (priceChange > -10) {
+                html += `<strong>Maintain or Slightly Reduce Rate:</strong> Current pricing appears well-aligned with market conditions. 
+                         Minor adjustment recommended to remain competitive while protecting occupancy. 
+                         Focus on value-added packages rather than deep discounting.`;
+            } else {
+                html += `<strong>Promotional Pricing Recommended:</strong> Lower demand period requires rate reduction to stimulate bookings. 
+                         Consider package deals, extended stay discounts, or added amenities to maintain perceived value. 
+                         Increase marketing spend on high-conversion channels.`;
+            }
+            
+            html += `</p></div>`;
+            
+            document.getElementById('pricingResults').innerHTML = html;
+        }
+        
+        // COMPETITIVE ANALYSIS MODULE
+        function analyzeCompetitive() {
+            const yourRate = parseFloat(document.getElementById('yourRate').value);
+            const yourOcc = parseFloat(document.getElementById('yourOccupancy').value);
+            const totalRooms = parseInt(document.getElementById('totalRooms').value);
+            
+            const comp1Name = document.getElementById('comp1Name').value;
+            const comp1Rate = parseFloat(document.getElementById('comp1Rate').value);
+            const comp1Occ = parseFloat(document.getElementById('comp1Occ').value);
+            
+            const comp2Name = document.getElementById('comp2Name').value;
+            const comp2Rate = parseFloat(document.getElementById('comp2Rate').value);
+            const comp2Occ = parseFloat(document.getElementById('comp2Occ').value);
+            
+            const comp3Name = document.getElementById('comp3Name').value;
+            const comp3Rate = parseFloat(document.getElementById('comp3Rate').value);
+            const comp3Occ = parseFloat(document.getElementById('comp3Occ').value);
+            
+            // Calculate RevPAR (Revenue Per Available Room)
+            const yourRevPAR = yourRate * (yourOcc / 100);
+            const comp1RevPAR = comp1Rate * (comp1Occ / 100);
+            const comp2RevPAR = comp2Rate * (comp2Occ / 100);
+            const comp3RevPAR = comp3Rate * (comp3Occ / 100);
+            
+            // Calculate market averages
+            const avgRate = (comp1Rate + comp2Rate + comp3Rate) / 3;
+            const avgOcc = (comp1Occ + comp2Occ + comp3Occ) / 3;
+            const avgRevPAR = (comp1RevPAR + comp2RevPAR + comp3RevPAR) / 3;
+            
+            // Calculate indices
+            const ARI = (yourRate / avgRate) * 100; // Average Rate Index
+            const MPI = (yourOcc / avgOcc) * 100; // Market Penetration Index
+            const RGI = (yourRevPAR / avgRevPAR) * 100; // Revenue Generation Index
+            
+            let html = `
+                <div class="results">
+                    <h3>Competitive Performance Metrics</h3>
+                    
+                    <div class="grid" style="margin-top: 20px;">
+                        <div class="comparison-card">
+                            <h4>Your Resort</h4>
+                            <div class="metric">
+                                <span class="metric-label">ADR:</span>
+                                <span class="metric-value">$${yourRate.toFixed(2)}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Occupancy:</span>
+                                <span class="metric-value">${yourOcc.toFixed(1)}%</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">RevPAR:</span>
+                                <span class="metric-value">$${yourRevPAR.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-card">
+                            <h4>${comp1Name}</h4>
+                            <div class="metric">
+                                <span class="metric-label">ADR:</span>
+                                <span class="metric-value">$${comp1Rate.toFixed(2)}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Occupancy:</span>
+                                <span class="metric-value">${comp1Occ.toFixed(1)}%</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">RevPAR:</span>
+                                <span class="metric-value">$${comp1RevPAR.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-card">
+                            <h4>${comp2Name}</h4>
+                            <div class="metric">
+                                <span class="metric-label">ADR:</span>
+                                <span class="metric-value">$${comp2Rate.toFixed(2)}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Occupancy:</span>
+                                <span class="metric-value">${comp2Occ.toFixed(1)}%</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">RevPAR:</span>
+                                <span class="metric-value">$${comp2RevPAR.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-card">
+                            <h4>${comp3Name}</h4>
+                            <div class="metric">
+                                <span class="metric-label">ADR:</span>
+                                <span class="metric-value">$${comp3Rate.toFixed(2)}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Occupancy:</span>
+                                <span class="metric-value">${comp3Occ.toFixed(1)}%</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">RevPAR:</span>
+                                <span class="metric-value">$${comp3RevPAR.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 40px; padding: 25px; background: linear-gradient(135deg, #1a4d2e 0%, #4f6f52 100%); color: white; border-radius: 15px;">
+                        <h3 style="color: var(--accent); margin-bottom: 20px; font-size: 1.8em;">Market Position Indices</h3>
+                        
+                        <div class="metric">
+                            <span class="metric-label" style="color: white;">Average Rate Index (ARI):</span>
+                            <span class="metric-value" style="color: var(--accent); font-size: 1.5em;">
+                                ${ARI.toFixed(1)}
+                                ${ARI > 100 ? '<span class="badge" style="margin-left: 10px;">Premium Positioning</span>' : 
+                                  ARI < 100 ? '<span class="badge warning" style="margin-left: 10px;">Value Positioning</span>' : 
+                                  '<span class="badge" style="margin-left: 10px;">Market Rate</span>'}
+                            </span>
+                        </div>
+                        <p style="margin-top: 10px; opacity: 0.9; font-size: 1em;">
+                            Your rates are ${ARI > 100 ? ((ARI-100).toFixed(1) + '% above') : ((100-ARI).toFixed(1) + '% below')} market average.
+                        </p>
+                        
+                        <div class="metric" style="margin-top: 25px;">
+                            <span class="metric-label" style="color: white;">Market Penetration Index (MPI):</span>
+                            <span class="metric-value" style="color: var(--accent); font-size: 1.5em;">
+                                ${MPI.toFixed(1)}
+                                ${MPI > 100 ? '<span class="badge recommended" style="margin-left: 10px;">Strong Share</span>' : 
+                                  '<span class="badge warning" style="margin-left: 10px;">Below Market</span>'}
+                            </span>
+                        </div>
+                        <p style="margin-top: 10px; opacity: 0.9; font-size: 1em;">
+                            Your occupancy is ${MPI > 100 ? ((MPI-100).toFixed(1) + '% above') : ((100-MPI).toFixed(1) + '% below')} market average.
+                        </p>
+                        
+                        <div class="metric" style="margin-top: 25px;">
+                            <span class="metric-label" style="color: white;">Revenue Generation Index (RGI):</span>
+                            <span class="metric-value" style="color: var(--accent); font-size: 1.5em;">
+                                ${RGI.toFixed(1)}
+                                ${RGI > 100 ? '<span class="badge recommended" style="margin-left: 10px;">Outperforming</span>' : 
+                                  '<span class="badge warning" style="margin-left: 10px;">Underperforming</span>'}
+                            </span>
+                        </div>
+                        <p style="margin-top: 10px; opacity: 0.9; font-size: 1em;">
+                            Your RevPAR is ${RGI > 100 ? ((RGI-100).toFixed(1) + '% above') : ((100-RGI).toFixed(1) + '% below')} market average.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="recommendation">
+                    <h3>Strategic Recommendations:</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+            `;
+            
+            // Provide strategic recommendations based on indices
+            if (RGI > 110) {
+                html += `<li><strong>Excellent Performance:</strong> You're significantly outperforming the market. Consider gradual rate increases to capture more value while maintaining occupancy advantage.</li>`;
+            } else if (RGI < 90) {
+                html += `<li><strong>Performance Gap:</strong> RevPAR is below market. Analyze if this is a rate or occupancy issue and adjust strategy accordingly.</li>`;
+            }
+            
+            if (ARI > 110 && MPI < 95) {
+                html += `<li><strong>Rate Resistance:</strong> High rates may be limiting occupancy. Consider value-added packages or targeted promotions to improve occupancy.</li>`;
+            } else if (ARI < 90 && MPI < 95) {
+                html += `<li><strong>Double Disadvantage:</strong> Both rate and occupancy below market. Focus on differentiation, marketing, and strategic positioning improvements.</li>`;
+            } else if (ARI < 95 && MPI > 105) {
+                html += `<li><strong>Rate Opportunity:</strong> Strong occupancy at competitive rates suggests room to increase pricing. Test incremental rate increases.</li>`;
+            }
+            
+            if (Math.abs(yourRevPAR - avgRevPAR) > 20) {
+                html += `<li><strong>Significant Gap:</strong> Large RevPAR difference suggests either superior/inferior product or misaligned pricing strategy. Review positioning and competitive advantages.</li>`;
+            }
+            
+            html += `
+                        <li><strong>Benchmark Target:</strong> Aim for RGI above 100 by optimizing the balance between rate (ARI) and occupancy (MPI). The ideal is maximizing RevPAR while maintaining market share.</li>
+                    </ul>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="competitiveChart"></canvas>
+                </div>
+            `;
+            
+            document.getElementById('competitiveResults').innerHTML = html;
+            
+            // Create comparison chart
+            const ctx = document.getElementById('competitiveChart').getContext('2d');
+            
+            if (competitiveChart) {
+                competitiveChart.destroy();
+            }
+            
+            competitiveChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Your Resort', comp1Name, comp2Name, comp3Name],
+                    datasets: [{
+                        label: 'Average Daily Rate ($)',
+                        data: [yourRate, comp1Rate, comp2Rate, comp3Rate],
+                        backgroundColor: 'rgba(26, 77, 46, 0.7)',
+                        borderColor: '#1a4d2e',
+                        borderWidth: 2
+                    }, {
+                        label: 'RevPAR ($)',
+                        data: [yourRevPAR, comp1RevPAR, comp2RevPAR, comp3RevPAR],
+                        backgroundColor: 'rgba(212, 175, 55, 0.7)',
+                        borderColor: '#d4af37',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount ($)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // CHANNEL OPTIMIZATION MODULE
+        function optimizeChannels() {
+            const rate = parseFloat(document.getElementById('channelRate').value);
+            
+            // Direct booking
+            const directComm = parseFloat(document.getElementById('directCommission').value);
+            const directMkt = parseFloat(document.getElementById('directMarketing').value);
+            const directVol = parseInt(document.getElementById('directVolume').value);
+            
+            // OTA
+            const otaComm = parseFloat(document.getElementById('otaCommission').value);
+            const otaMkt = parseFloat(document.getElementById('otaMarketing').value);
+            const otaVol = parseInt(document.getElementById('otaVolume').value);
+            
+            // GDS
+            const gdsComm = parseFloat(document.getElementById('gdsCommission').value);
+            const gdsMkt = parseFloat(document.getElementById('gdsMarketing').value);
+            const gdsVol = parseInt(document.getElementById('gdsVolume').value);
+            
+            // Calculate net revenue per booking
+            const directNet = rate - (rate * directComm / 100) - directMkt;
+            const otaNet = rate - (rate * otaComm / 100) - otaMkt;
+            const gdsNet = rate - (rate * gdsComm / 100) - gdsMkt;
+            
+            // Calculate total monthly revenue
+            const directRevenue = directNet * directVol;
+            const otaRevenue = otaNet * otaVol;
+            const gdsRevenue = gdsNet * gdsVol;
+            const totalRevenue = directRevenue + otaRevenue + gdsRevenue;
+            
+            // Calculate percentages
+            const totalBookings = directVol + otaVol + gdsVol;
+            const directPct = (directVol / totalBookings) * 100;
+            const otaPct = (otaVol / totalBookings) * 100;
+            const gdsPct = (gdsVol / totalBookings) * 100;
+            
+            // Rank channels by profitability
+            const channels = [
+                {name: 'Direct Booking', net: directNet, revenue: directRevenue, volume: directVol, pct: directPct},
+                {name: 'OTA', net: otaNet, revenue: otaRevenue, volume: otaVol, pct: otaPct},
+                {name: 'GDS', net: gdsNet, revenue: gdsRevenue, volume: gdsVol, pct: gdsPct}
+            ];
+            channels.sort((a, b) => b.net - a.net);
+            
+            // Calculate optimal mix (favor higher net revenue channels)
+            const optimalDirect = 50; // Target 50% direct
+            const optimalOTA = 35; // 35% OTA for visibility
+            const optimalGDS = 15; // 15% GDS
+            
+            let html = `
+                <div class="results">
+                    <h3>Channel Performance Analysis</h3>
+                    
+                    <table class="channel-table">
+                        <thead>
+                            <tr>
+                                <th>Channel</th>
+                                <th>Gross Rate</th>
+                                <th>Total Costs</th>
+                                <th>Net Revenue/Booking</th>
+                                <th>Monthly Volume</th>
+                                <th>Total Monthly Revenue</th>
+                                <th>% of Mix</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="${channels[0].name === 'Direct Booking' ? 'background: rgba(212, 175, 55, 0.15);' : ''}">
+                                <td><strong>Direct Booking</strong></td>
+                                <td>$${rate.toFixed(2)}</td>
+                                <td>$${(rate * directComm / 100 + directMkt).toFixed(2)}</td>
+                                <td><strong>$${directNet.toFixed(2)}</strong></td>
+                                <td>${directVol}</td>
+                                <td><strong>$${directRevenue.toFixed(2)}</strong></td>
+                                <td>${directPct.toFixed(1)}%</td>
+                            </tr>
+                            <tr style="${channels[0].name === 'OTA' ? 'background: rgba(212, 175, 55, 0.15);' : ''}">
+                                <td><strong>OTA</strong></td>
+                                <td>$${rate.toFixed(2)}</td>
+                                <td>$${(rate * otaComm / 100 + otaMkt).toFixed(2)}</td>
+                                <td><strong>$${otaNet.toFixed(2)}</strong></td>
+                                <td>${otaVol}</td>
+                                <td><strong>$${otaRevenue.toFixed(2)}</strong></td>
+                                <td>${otaPct.toFixed(1)}%</td>
+                            </tr>
+                            <tr style="${channels[0].name === 'GDS' ? 'background: rgba(212, 175, 55, 0.15);' : ''}">
+                                <td><strong>GDS</strong></td>
+                                <td>$${rate.toFixed(2)}</td>
+                                <td>$${(rate * gdsComm / 100 + gdsMkt).toFixed(2)}</td>
+                                <td><strong>$${gdsNet.toFixed(2)}</strong></td>
+                                <td>${gdsVol}</td>
+                                <td><strong>$${gdsRevenue.toFixed(2)}</strong></td>
+                                <td>${gdsPct.toFixed(1)}%</td>
+                            </tr>
+                            <tr style="background: var(--primary); color: white; font-weight: bold;">
+                                <td>TOTAL</td>
+                                <td colspan="3"></td>
+                                <td>${totalBookings}</td>
+                                <td>$${totalRevenue.toFixed(2)}</td>
+                                <td>100%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 30px; padding: 25px; background: linear-gradient(135deg, var(--light) 0%, white 100%); border-radius: 15px; border-left: 5px solid var(--accent);">
+                        <h4 style="color: var(--primary); margin-bottom: 15px;">Channel Profitability Ranking:</h4>
+                        <ol style="margin-left: 20px;">
+                            <li style="margin-bottom: 10px;"><strong>${channels[0].name}</strong>: $${channels[0].net.toFixed(2)} net per booking 
+                                <span class="badge recommended">Most Profitable</span></li>
+                            <li style="margin-bottom: 10px;"><strong>${channels[1].name}</strong>: $${channels[1].net.toFixed(2)} net per booking</li>
+                            <li style="margin-bottom: 10px;"><strong>${channels[2].name}</strong>: $${channels[2].net.toFixed(2)} net per booking 
+                                <span class="badge warning">Least Profitable</span></li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="recommendation">
+                    <h3>Optimal Channel Mix Recommendation:</h3>
+                    <div style="margin-top: 20px;">
+                        <div class="metric">
+                            <span class="metric-label">Target Direct Bookings:</span>
+                            <span class="metric-value">${optimalDirect}% <span style="font-size: 0.8em;">(Currently: ${directPct.toFixed(1)}%)</span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Target OTA Distribution:</span>
+                            <span class="metric-value">${optimalOTA}% <span style="font-size: 0.8em;">(Currently: ${otaPct.toFixed(1)}%)</span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Target GDS Distribution:</span>
+                            <span class="metric-value">${optimalGDS}% <span style="font-size: 0.8em;">(Currently: ${gdsPct.toFixed(1)}%)</span></span>
+                        </div>
+                        
+                        <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.5); border-radius: 10px;">
+                            <h4 style="color: var(--secondary); margin-bottom: 15px;">Strategic Actions:</h4>
+                            <ul style="margin-left: 20px; line-height: 1.8;">
+            `;
+            
+            if (directPct < 40) {
+                html += `<li><strong>Increase Direct Bookings:</strong> Invest in website optimization, loyalty programs, and direct booking incentives. Consider offering exclusive perks for direct bookers (free breakfast, room upgrade, etc.).</li>`;
+            }
+            
+            if (otaPct > 50) {
+                html += `<li><strong>OTA Dependency Risk:</strong> Over-reliance on OTAs erodes profitability. Implement strategies to convert OTA guests to direct bookers for repeat visits.</li>`;
+            }
+            
+            html += `
+                                <li><strong>Commission Negotiation:</strong> The difference between highest (${channels[2].name}: ${channels[2].name === 'Direct Booking' ? directComm : channels[2].name === 'OTA' ? otaComm : gdsComm}%) and lowest commission channel represents significant cost. Negotiate better terms with partners.</li>
+                                <li><strong>Marketing Efficiency:</strong> Direct channel requires $${directMkt} marketing cost vs OTA's $${otaMkt}. Optimize digital marketing spend to improve direct booking conversion.</li>
+                                <li><strong>Channel-Specific Rates:</strong> Consider differential pricing or value-adds by channel to optimize profitability while maintaining distribution reach.</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding: 20px; background: rgba(26, 77, 46, 0.1); border-radius: 10px;">
+                            <p style="font-weight: 600; color: var(--primary);">💡 Key Insight:</p>
+                            <p style="margin-top: 10px;">By shifting ${Math.abs(directPct - optimalDirect).toFixed(0)}% of bookings to direct channel, you could potentially increase monthly revenue by approximately <span class="highlight">$${(Math.abs(directPct - optimalDirect) / 100 * totalBookings * (directNet - (otaNet + gdsNet) / 2)).toFixed(2)}</span> through reduced commission costs.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="channelChart"></canvas>
+                </div>
+            `;
+            
+            document.getElementById('channelResults').innerHTML = html;
+            
+            // Create channel comparison chart
+            const ctx = document.getElementById('channelChart').getContext('2d');
+            
+            if (channelChart) {
+                channelChart.destroy();
+            }
+            
+            channelChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Direct Booking', 'OTA', 'GDS'],
+                    datasets: [{
+                        label: 'Net Revenue per Booking ($)',
+                        data: [directNet, otaNet, gdsNet],
+                        backgroundColor: [
+                            'rgba(26, 77, 46, 0.8)',
+                            'rgba(79, 111, 82, 0.8)',
+                            'rgba(201, 124, 93, 0.8)'
+                        ],
+                        borderColor: [
+                            '#1a4d2e',
+                            '#4f6f52',
+                            '#c97c5d'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Net Revenue Comparison by Channel',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Net Revenue per Booking ($)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize with sample forecast on load
+        window.addEventListener('load', function() {
+            // You can uncomment this to auto-generate forecast on load
+            // generateForecast();
+        });
+    </script>
+</body>
+</html>
